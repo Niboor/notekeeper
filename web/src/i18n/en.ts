@@ -200,7 +200,6 @@ export const en = {
   'settings.share.confirmAll': 'Really revoke all {count} links?',
   'settings.share.lastAccess': 'last opened {when}',
   'settings.share.never': 'never opened',
-  'shared.notice': 'This note was shared by a Notekeeper user. Its content has not been checked or endorsed by anyone else.',
   'shared.title': 'Shared note',
   'shared.created': 'Written {when}',
   'shared.until': 'Available until {when}',

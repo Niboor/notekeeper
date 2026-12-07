@@ -143,7 +143,6 @@ Format: **ID | Priority | State | What must not be possible | Related**.
 | SEC-SHR-7 | Must | fully tested | Full share tokens appearing in access logs, metrics labels, traces, error reports or referrers: the token lives in the URL fragment and is sent only in a request header to the public API, which is never logged. | CORE-SH10, NFR-S1 |
 | SEC-SHR-8 | Must | fully tested | A single link (or many links) exhausting bandwidth or CPU: per-link and per-IP limits apply. | CORE-SH9 |
 | SEC-SHR-9 | Must | fully tested | Creating links for a note the caller does not own. | SEC-ISO-4 |
-| SEC-SHR-10 | Should | fully tested | The public page being used to pass content off as coming from the operator: it shows a clear notice that the content was shared by a Notekeeper user and is not verified. | — |
 | SEC-SHR-11 | Must | fully tested | Minting share links in bulk (for example from a stolen session): creation is rate-limited and each user has a cap on simultaneously active links. | CORE-SH1 |
 
 ### 4.6 Content and attachments (SEC-CNT)

@@ -36,7 +36,7 @@ test('drag with the mouse between lanes and within a lane', async ({ page }) => 
   await dragTo(page, todo.locator('article.note').nth(1), todo.locator('article.note').nth(0))
   await expect.poll(order).toEqual([before[1], before[0]])
   await page.reload()
-  expect(await order()).toEqual([before[1], before[0]])
+  await expect.poll(order).toEqual([before[1], before[0]]) // the board loads after the page does
 })
 
 // WEB-5: the keyboard alternative. Space picks a note up, the arrow keys move it, Space drops it,

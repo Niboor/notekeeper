@@ -121,7 +121,6 @@
 .plain-list { list-style: none; margin: 0; padding: 0; }
 .share-page { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
 .share-brand { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; }
-.share-notice { margin: 0 0 16px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--muted); font-size: 14px; }
 .share-note { margin: 0; }
 .share-note .note-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; }
 .share-gone { color: var(--muted); }
