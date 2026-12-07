@@ -29,7 +29,6 @@ test('share a note, open it as a stranger, and revoke the link @cross', async ({
   shared.on('request', (r) => seen.push(r.url()))
   await shared.goto(url)
   await expect(shared.getByText('packing list')).toBeVisible()
-  await expect(shared.getByText(/shared by a Notekeeper user/)).toBeVisible()
   await expect(shared.getByRole('checkbox', { name: 'passport' })).toBeDisabled()
   expect(await stranger.cookies()).toEqual([]) // no cookie is ever set on the share origin
   expect(seen.filter((u) => u.includes(token))).toEqual([]) // the token never appears in a request address

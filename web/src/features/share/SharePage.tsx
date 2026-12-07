@@ -54,9 +54,6 @@ export function SharePage() {
         <span className="logo" />
         <span className="brand-name">{t('app.name')}</span>
       </div>
-      <p className="share-notice" role="note">
-        {t('shared.notice')}
-      </p>
       {state.status === 'loading' && <p>{t('shared.loading')}</p>}
       {state.status === 'gone' && (
         <p role="alert" className="share-gone">

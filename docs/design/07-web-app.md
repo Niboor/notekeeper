@@ -69,7 +69,7 @@ The share route is a **separate build entry** loaded lazily on the share hostnam
 1. Read the token from `location.hash`. The fragment **stays in the address bar**: it is never sent to any server or in a `Referer`, and keeping it means reloading or bookmarking the page keeps working.
 2. `GET /api/public/v1/share` with `X-Share-Token`. On `404` show one generic "This link is no longer available" (the same for unknown, expired, revoked, or note dismissed).
 3. Render the note: text through the shared renderer (read-only), attachments fetched with the header (`GET /api/public/v1/share/attachments/{id}`) into **blob URLs**: images inline, other files as download links, audio and video through native elements. No `Range`, so no seeking in large media (design decision D2; acceptable at the 25 MiB cap).
-4. Show the notice that this content was shared by a Notekeeper user and is not verified (SEC-SHR-10). Nothing about the owner, page, category, source or reminders is present in the data at all (CORE-SH4).
+4. Nothing about the owner, page, category, source or reminders is present in the data at all (CORE-SH4).
 
 Isolation is by hostname, not by code: the share host serves the same static files but no application routes work there, it never sets or reads cookies, its Content-Security-Policy is `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'`, and the ingress routes only `/api/public/v1` to Core ([08](08-deployment-and-testing.md) §1).
 
