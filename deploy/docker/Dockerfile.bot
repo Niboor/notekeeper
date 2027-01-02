@@ -18,7 +18,7 @@ COPY bots ./bots
 RUN cd bots/matrix && CGO_ENABLED=1 GOFLAGS=-trimpath go build -tags libolm -ldflags "-s -w -X main.Version=${VERSION}" -o /out/matrix-bot ./cmd/matrix-bot \
  && ldd /out/matrix-bot | grep libolm
 
-FROM debian:bookworm-slim
+FROM debian:bookworm-slim AS runtime
 # apt-get upgrade picks up security fixes already in Debian's repository that this pinned base image was
 # built before, instead of waiting for it to be republished.
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends libolm3 ca-certificates && rm -rf /var/lib/apt/lists/* \

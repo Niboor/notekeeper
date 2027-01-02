@@ -15,7 +15,7 @@ COPY core ./core
 COPY bots/sdk ./bots/sdk
 RUN cd core && CGO_ENABLED=0 GOFLAGS=-trimpath go build -ldflags "-s -w -X github.com/Niboor/notekeeper/core/internal/version.Version=${VERSION}" -o /out/core ./cmd/core
 
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM gcr.io/distroless/static-debian12:nonroot AS runtime
 COPY --from=build /out/core /core
 USER 65532:65532
 EXPOSE 8080 8081 8082 9090
