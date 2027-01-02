@@ -9,18 +9,21 @@ export PATH := $(BIN):$(PATH)
 export GOBIN := $(BIN)
 
 # Pinned tool versions (installed by `make tools` into .bin/)
-SQLC_VERSION          := v1.31.1
-GOOSE_VERSION         := v3.30.0
+SQLC_VERSION          := v1.32.0
+GOOSE_VERSION         := v3.30.2
 OAPI_CODEGEN_VERSION  := v2.9.0
-GOVULNCHECK_VERSION   := v1.8.0
-GOLANGCI_LINT_VERSION := v2.15.0
+GOVULNCHECK_VERSION   := v1.11.0
+GOLANGCI_LINT_VERSION := v2.16.0
 GITLEAKS_VERSION      := v8.30.1
 KUSTOMIZE_VERSION     := v5.8.3
 KUBECONFORM_VERSION   := v0.8.0
 KUBE_LINTER_VERSION   := v0.8.3
-OSV_SCANNER_VERSION   := v2.7.1
+OSV_SCANNER_VERSION   := v2.8.1
 
 GO_MODULES := core bots/sdk bots/matrix
+# The Matrix bot uses libolm (docs/requirements.md, decision 37). mautrix-go defaults to its own goolm since
+# v0.34, so every command that compiles the bot needs this tag; without it the bot builds, but with goolm.
+OLM_TAG    := libolm
 COMPOSE    := docker compose -f deploy/docker-compose.yml
 
 ##@ Help
@@ -80,7 +83,7 @@ generate-check: generate ## Fail if regenerating changes committed files
 .PHONY: build
 build: check-libolm ## Build Core, the Matrix bot and the web app
 	cd core && go build -o ../.bin/core ./cmd/core
-	cd bots/matrix && go build -o ../../.bin/matrix-bot ./cmd/matrix-bot
+	cd bots/matrix && go build -tags $(OLM_TAG) -o ../../.bin/matrix-bot ./cmd/matrix-bot
 	cd web && npm run build
 
 ##@ Tests (tiers)
@@ -98,7 +101,7 @@ check-libolm: ## Verify libolm (and its headers) is installed; the Matrix bot ne
 .PHONY: test-bot
 test-bot: check-libolm ## Bot and bot SDK unit tests
 	cd bots/sdk && go test -race ./...
-	cd bots/matrix && go test -race ./...
+	cd bots/matrix && go test -race -tags $(OLM_TAG) ./...
 
 .PHONY: test-web
 test-web: ## Web unit tests and type check
@@ -114,7 +117,7 @@ test-integration-core: ## Core integration tests against real PostgreSQL 16 and 
 
 .PHONY: test-integration-bot
 test-integration-bot: check-libolm ## Matrix bot integration tests against a real Synapse (Docker required)
-	cd bots/matrix && go test -race -tags integration -count=1 -timeout 10m ./...
+	cd bots/matrix && go test -race -tags "integration $(OLM_TAG)" -count=1 -timeout 10m ./...
 
 .PHONY: test-e2e
 test-e2e: ## Browser end-to-end tests: real Core and PostgreSQL, the built web app, Playwright (Docker required)
@@ -124,7 +127,7 @@ test-e2e: ## Browser end-to-end tests: real Core and PostgreSQL, the built web a
 ##@ Quality
 .PHONY: lint
 lint: check-libolm ## golangci-lint, ESLint, manifest checks
-	@for m in $(GO_MODULES); do (cd $$m && golangci-lint run ./...) || exit 1; done
+	@for m in $(GO_MODULES); do (cd $$m && golangci-lint run --build-tags $(OLM_TAG) ./...) || exit 1; done
 	cd web && npm run lint
 	kustomize build deploy/k8s/overlays/example > $(BIN)/k8s.rendered.yaml
 	kube-linter lint $(BIN)/k8s.rendered.yaml
@@ -132,7 +135,7 @@ lint: check-libolm ## golangci-lint, ESLint, manifest checks
 
 .PHONY: vuln
 vuln: ## Dependency vulnerability scans
-	@for m in $(GO_MODULES); do (cd $$m && govulncheck ./...) || exit 1; done
+	@for m in $(GO_MODULES); do (cd $$m && govulncheck -tags $(OLM_TAG) ./...) || exit 1; done
 	osv-scanner scan source --lockfile web/package-lock.json
 
 .PHONY: secrets

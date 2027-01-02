@@ -78,7 +78,7 @@ Note text is rendered **in the browser**, by one shared React component used in 
 ## 4. Matrix bot
 
 - **Go with `mautrix-go`**, using `CryptoHelper` and its SQL crypto store on PostgreSQL, in its own schema and with its own database role (SEC-OPS-5). The pickle key that encrypts device keys at rest comes from a Kubernetes Secret (MX-N1).
-- **Olm implementation: libolm via cgo**, exactly as the mautrix bridges do. It needs a C compiler and libolm headers at build time and the libolm shared library at run time, so the bot image is a slim Alpine or Debian image rather than distroless. libolm is deprecated upstream. `-tags goolm` (pure Go, experimental) is the fallback if that becomes a problem.
+- **Olm implementation: libolm via cgo**. It needs a C compiler and libolm headers at build time and the libolm shared library at run time, so the bot image is a slim Alpine or Debian image rather than distroless. libolm is deprecated upstream. mautrix-go uses its own pure-Go `goolm` by default since v0.34 and keeps libolm behind the build tag `libolm`, which the `Makefile` and `Dockerfile.bot` set; upstream expects to remove that tag, and moving to goolm is then the way forward.
 - **Single active instance (MX-N2):** a PostgreSQL advisory lock held on a dedicated connection, plus a `Recreate` update strategy.
 - **Bot API client:** the shared Go client in `bots/sdk`, generated from the bot API spec.
 - **Attachments:** the bot fetches and decrypts media from the configured homeserver only, via `mxc://` URIs (SEC-CNT-8).
@@ -143,7 +143,7 @@ Entry point is the `Makefile` (NFR-Q5); `make help` lists every target.
 
 | Risk / open point | Handling |
 |---|---|
-| libolm is deprecated | Bridges use it in production; `goolm` as fallback (§4) |
+| libolm is deprecated | Still available in mautrix-go behind a build tag that upstream will remove; then move to `goolm` (§4) |
 | `oapi-codegen` and streaming | Caveats and guardrail test in §3.2; Huma as fallback |
 | `@dnd-kit/react` is pre-1.0 | Start from stable packages; keep Pragmatic DnD as fallback |
 | `LISTEN/NOTIFY` and poolers | Dedicated listener connection, no PgBouncer in v1 (§3.3) |
@@ -154,8 +154,8 @@ Points deliberately left to the technical design document: database schema, posi
 
 ## 11. Version pins and notes from M0
 
-- **Go** 1.27.1 (`go.work` and `go.mod` files); one workspace with three modules: `core`, `bots/sdk`, `bots/matrix`, so Core stays free of the bot's cgo dependencies.
+- **Go** 1.27.5 (`go.work` and `go.mod` files); one workspace with three modules: `core`, `bots/sdk`, `bots/matrix`, so Core stays free of the bot's cgo dependencies.
 - **Developer tools** are pinned in the `Makefile` and installed into `.bin/` by `make tools` (sqlc, goose, oapi-codegen, golangci-lint, govulncheck, gitleaks, kubeconform, kube-linter, osv-scanner). `trivy` is run through its container image when image scanning is added.
 - **libolm** (system package, with headers) and a C compiler for the Matrix bot; `goolm` was considered and not chosen (decisions log entry 37).
-- **Node** 26 (CI and the web image; 22 or newer works), npm; no pnpm. **TypeScript is pinned to 5.9 in the web app**: `openapi-typescript` requires `^5` and `typescript-eslint` `<6.1`, so TypeScript 7 cannot be used there yet (Dependabot is told to skip it). The `e2e` package has no such tie and is on 7.
+- **Node** 26 (CI and the web image; 22.22 and 24.15 or newer work too, for jsdom), npm; no pnpm. **TypeScript is pinned to 5.9 in the web app**: `openapi-typescript` 7 requires `^5` (`typescript-eslint` accepts up to 6.0), so neither TypeScript 6 nor 7 can be used there yet (Dependabot is told to skip them). The `e2e` package has no such tie and is on 7.
 - Go module paths are `github.com/Niboor/notekeeper/core`, `…/bots/sdk` and `…/bots/matrix` (repository https://github.com/Niboor/notekeeper). Deploying into the operator's own Kubernetes stack is out of scope; only the generic example manifests of NFR-D6 are provided.

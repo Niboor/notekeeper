@@ -126,7 +126,8 @@ jobs:
   # ---- the images -----------------------------------------------------------------------------------
 
   # The images are built with the layer cache, which the stack tests below and the release share (one cache per
-  # image), so a change to the sources rebuilds only what depends on it.
+  # image), so a change to the sources rebuilds only what depends on it. The last stage ("runtime") is never taken
+  # from the cache: it upgrades the OS packages, and a cached upgrade is as old as the cache.
   images:
     name: scan image ${{ matrix.image }}
     runs-on: ubuntu-latest
@@ -145,6 +146,7 @@ jobs:
           file: deploy/docker/Dockerfile.${{ matrix.image == 'matrix-bot' && 'bot' || matrix.image }}
           load: true
           tags: notekeeper/${{ matrix.image }}:dev
+          no-cache-filters: runtime
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
       # Known vulnerabilities in the built image (SEC-OPS-6); the source dependencies are scanned by the security job.
@@ -174,6 +176,7 @@ jobs:
           file: deploy/docker/Dockerfile.core
           load: true
           tags: notekeeper/core:dev
+          no-cache-filters: runtime
           cache-from: type=gha,scope=core
           cache-to: type=gha,mode=max,scope=core
       - name: Build the web image
@@ -183,6 +186,7 @@ jobs:
           file: deploy/docker/Dockerfile.web
           load: true
           tags: notekeeper/web:dev
+          no-cache-filters: runtime
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
       # Starts the images behind nginx and runs the browser tests through it.

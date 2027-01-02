@@ -258,6 +258,11 @@ func (w *PurgeShareLinksWorker) Work(ctx context.Context, _ *river.Job[PurgeShar
 // New builds the River client. Call Start on it in the serving process; tests and insert-only
 // callers can use it without starting workers.
 func New(pool *pgxpool.Pool, d Deps) (*river.Client[pgx.Tx], error) {
+	return river.NewClient(riverpgxv5.New(pool), config(d))
+}
+
+// config is the River configuration of New, apart so that a test can run its maintenance sooner.
+func config(d Deps) *river.Config {
 	workers := river.NewWorkers()
 	river.AddWorker(workers, &PurgeWorker{D: d})
 	river.AddWorker(workers, &ReleaseStaleUploadsWorker{D: d})
@@ -265,10 +270,14 @@ func New(pool *pgxpool.Pool, d Deps) (*river.Client[pgx.Tx], error) {
 	river.AddWorker(workers, &PurgeShareLinksWorker{D: d})
 	river.AddWorker(workers, &FireDueRemindersWorker{D: d})
 	river.AddWorker(workers, &DeleteUsersWorker{D: d})
-	return river.NewClient(riverpgxv5.New(pool), &river.Config{
+	return &river.Config{
 		Queues:  map[string]river.QueueConfig{river.QueueDefault: {MaxWorkers: 5}},
 		Workers: workers,
 		Logger:  d.Log,
+		// River reindexes its tables every night, which only their owner may do: nk_migrate, never this runtime
+		// role (SEC-OPS-5). An empty list, unlike nil, means no indexes; docs/operations.md section 7 has the
+		// command for an operator who finds them bloated.
+		ReindexerIndexNames: []string{},
 		PeriodicJobs: []*river.PeriodicJob{
 			river.NewPeriodicJob(river.PeriodicInterval(24*time.Hour),
 				func() (river.JobArgs, *river.InsertOpts) { return PurgeArgs{}, nil },
@@ -289,5 +298,5 @@ func New(pool *pgxpool.Pool, d Deps) (*river.Client[pgx.Tx], error) {
 				func() (river.JobArgs, *river.InsertOpts) { return PurgeShareLinksArgs{}, nil },
 				nil),
 		},
-	})
+	}
 }

@@ -10,7 +10,7 @@ COPY api /src/api
 COPY web ./
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1.31-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime
 # The base image is a floating tag: it is rebuilt on its own schedule, which lags an Alpine security fix by a
 # few days. This picks up whatever is current in Alpine's own repository at build time, closing that gap. The
 # image already runs as its unprivileged user by default, so apk needs root for this one step.
