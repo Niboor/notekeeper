@@ -9,16 +9,16 @@ export PATH := $(BIN):$(PATH)
 export GOBIN := $(BIN)
 
 # Pinned tool versions (installed by `make tools` into .bin/)
-SQLC_VERSION          := v1.31.1
-GOOSE_VERSION         := v3.30.0
+SQLC_VERSION          := v1.32.0
+GOOSE_VERSION         := v3.30.2
 OAPI_CODEGEN_VERSION  := v2.9.0
-GOVULNCHECK_VERSION   := v1.8.0
-GOLANGCI_LINT_VERSION := v2.15.0
+GOVULNCHECK_VERSION   := v1.11.0
+GOLANGCI_LINT_VERSION := v2.16.0
 GITLEAKS_VERSION      := v8.30.1
 KUSTOMIZE_VERSION     := v5.8.3
 KUBECONFORM_VERSION   := v0.8.0
 KUBE_LINTER_VERSION   := v0.8.3
-OSV_SCANNER_VERSION   := v2.7.1
+OSV_SCANNER_VERSION   := v2.8.1
 
 GO_MODULES := core bots/sdk bots/matrix
 # The Matrix bot uses libolm (docs/requirements.md, decision 37). mautrix-go defaults to its own goolm since
