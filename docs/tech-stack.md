@@ -78,7 +78,7 @@ Note text is rendered **in the browser**, by one shared React component used in 
 ## 4. Matrix bot
 
 - **Go with `mautrix-go`**, using `CryptoHelper` and its SQL crypto store on PostgreSQL, in its own schema and with its own database role (SEC-OPS-5). The pickle key that encrypts device keys at rest comes from a Kubernetes Secret (MX-N1).
-- **Olm implementation: libolm via cgo**, exactly as the mautrix bridges do. It needs a C compiler and libolm headers at build time and the libolm shared library at run time, so the bot image is a slim Alpine or Debian image rather than distroless. libolm is deprecated upstream. `-tags goolm` (pure Go, experimental) is the fallback if that becomes a problem.
+- **Olm implementation: libolm via cgo**. It needs a C compiler and libolm headers at build time and the libolm shared library at run time, so the bot image is a slim Alpine or Debian image rather than distroless. libolm is deprecated upstream. mautrix-go uses its own pure-Go `goolm` by default since v0.34 and keeps libolm behind the build tag `libolm`, which the `Makefile` and `Dockerfile.bot` set; upstream expects to remove that tag, and moving to goolm is then the way forward.
 - **Single active instance (MX-N2):** a PostgreSQL advisory lock held on a dedicated connection, plus a `Recreate` update strategy.
 - **Bot API client:** the shared Go client in `bots/sdk`, generated from the bot API spec.
 - **Attachments:** the bot fetches and decrypts media from the configured homeserver only, via `mxc://` URIs (SEC-CNT-8).
@@ -143,7 +143,7 @@ Entry point is the `Makefile` (NFR-Q5); `make help` lists every target.
 
 | Risk / open point | Handling |
 |---|---|
-| libolm is deprecated | Bridges use it in production; `goolm` as fallback (§4) |
+| libolm is deprecated | Still available in mautrix-go behind a build tag that upstream will remove; then move to `goolm` (§4) |
 | `oapi-codegen` and streaming | Caveats and guardrail test in §3.2; Huma as fallback |
 | `@dnd-kit/react` is pre-1.0 | Start from stable packages; keep Pragmatic DnD as fallback |
 | `LISTEN/NOTIFY` and poolers | Dedicated listener connection, no PgBouncer in v1 (§3.3) |

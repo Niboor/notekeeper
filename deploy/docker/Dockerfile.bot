@@ -13,7 +13,10 @@ COPY bots/sdk/go.mod bots/sdk/go.sum ./bots/sdk/
 COPY bots/matrix/go.mod bots/matrix/go.sum ./bots/matrix/
 RUN cd bots/matrix && go mod download
 COPY bots ./bots
-RUN cd bots/matrix && CGO_ENABLED=1 GOFLAGS=-trimpath go build -ldflags "-s -w -X main.Version=${VERSION}" -o /out/matrix-bot ./cmd/matrix-bot
+# Without the libolm tag (see the Makefile), or once mautrix-go drops it, the build still succeeds but uses goolm
+# instead: the second command stops that from going unnoticed.
+RUN cd bots/matrix && CGO_ENABLED=1 GOFLAGS=-trimpath go build -tags libolm -ldflags "-s -w -X main.Version=${VERSION}" -o /out/matrix-bot ./cmd/matrix-bot \
+ && ldd /out/matrix-bot | grep libolm
 
 FROM debian:bookworm-slim
 # apt-get upgrade picks up security fixes already in Debian's repository that this pinned base image was
