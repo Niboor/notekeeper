@@ -135,6 +135,10 @@ Core, so one message can be followed; they never contain note text, file names o
 * **Storage.** The list shows each account's use. Set a quota per user, or empty it for the default.
 * **A user asks for their data.** They can download it themselves under *Settings → Export my data*.
 * **The admin never sees notes.** The admin section shows accounts, storage and bots only.
+* **Queue indexes.** Core does not rebuild the indexes of its job queue (`river_job`): its role may not, as only the
+  owner of a table can. Autovacuum normally keeps them in shape. If they have grown out of proportion
+  (`\di+ river_job*` in psql), rebuild them as `nk_migrate`, with everything running:
+  `reindex table concurrently river_job;`. If that is interrupted, drop the invalid `_ccnew` indexes it leaves behind.
 * **Sharing off:** `NK_SHARE_ENABLED=false` stops every link; the app hides the action.
 
 ## 8. Security checklist for an installation
